@@ -1,0 +1,75 @@
+name: Deploy to butlers-web.co.uk
+
+# Keeps https://butlers-web.co.uk in step with the eight site repositories.
+# Checks once an hour whether any of them has changed; builds and deploys only if one has.
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-butlers-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: What is the latest version of each site?
+        id: state
+        run: |
+          state=""
+          for r in popcorn483.github.io GlitchProtocol imc ergs-showdown ergs-ai MrButlersCTF ergsDigitalTechnology mrbutler; do
+            sha=$(git ls-remote "https://github.com/popcorn483/$r.git" HEAD | cut -f1)
+            [ -n "$sha" ] || { echo "Could not read $r"; exit 1; }
+            echo "$r $sha"
+            state="$state$r:$sha;"
+          done
+          echo "hash=$(printf '%s' "$state" | sha256sum | cut -c1-32)" >> "$GITHUB_OUTPUT"
+
+      - name: Has this exact set already been deployed?
+        id: done
+        uses: actions/cache@v4
+        with:
+          path: deployed.txt
+          key: bw-deployed-v1-${{ steps.state.outputs.hash }}
+
+      - name: Nothing changed
+        if: steps.done.outputs.cache-hit == 'true'
+        run: echo "Already deployed. Nothing to do."
+
+      - name: Get the build scripts
+        if: steps.done.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+
+      - name: Build the site
+        if: steps.done.outputs.cache-hit != 'true'
+        run: .deploy/build.sh
+
+      - name: Deploy to Firebase Hosting
+        if: steps.done.outputs.cache-hit != 'true'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          [ -n "$FIREBASE_SERVICE_ACCOUNT" ] || { echo "The FIREBASE_SERVICE_ACCOUNT secret is missing."; exit 1; }
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/key.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/key.json"
+          cd .deploy
+          ok=""
+          for n in 1 2 3; do
+            if npx --yes firebase-tools@latest deploy --only hosting --project butlers-web-home --non-interactive; then ok=1; break; fi
+            echo "Deploy try $n failed; trying again."
+          done
+          rm -f "$RUNNER_TEMP/key.json"
+          [ -n "$ok" ]
+
+      - name: Remember what was deployed
+        if: steps.done.outputs.cache-hit != 'true'
+        run: date -u > deployed.txt

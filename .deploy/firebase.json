@@ -1,0 +1,74 @@
+{
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "**/.git/**",
+      "**/.github/**",
+      "**/.gitignore",
+      "**/.gitattributes",
+      "**/*.bat",
+      "**/*.exe",
+      "**/*.dll",
+      "**/*.apk",
+      "**/*.ipa",
+      "imc/.vault/**",
+      "**/.deploy/**"
+    ],
+    "redirects": [
+      {
+        "source": "/ergs-live",
+        "destination": "https://ergsrugby.butlers-web.co.uk/",
+        "type": 302
+      },
+      {
+        "source": "/ergs-live/:rest*",
+        "destination": "https://ergsrugby.butlers-web.co.uk/:rest",
+        "type": 302
+      },
+      {
+        "source": "/ergsdigitaltechnology",
+        "destination": "/ergsDigitalTechnology/",
+        "type": 302
+      },
+      {
+        "source": "/ergsdigitaltechnology/:rest*",
+        "destination": "/ergsDigitalTechnology/:rest",
+        "type": 302
+      },
+      {
+        "source": "/glitchprotocol/:rest*",
+        "destination": "/GlitchProtocol/:rest",
+        "type": 302
+      },
+      {
+        "source": "/mrbutlersctf/:rest*",
+        "destination": "/MrButlersCTF/:rest",
+        "type": 302
+      }
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "max-age=600"
+          }
+        ]
+      },
+      {
+        "source": "/_up.json",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "https://popcorn483.github.io"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          }
+        ]
+      }
+    ]
+  }
+}
