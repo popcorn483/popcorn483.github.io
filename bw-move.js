@@ -4,7 +4,8 @@
    pieces, waits for the new address to confirm, then sends the visitor to the same page there. After that it
    simply redirects. Before any of that it checks the new address is answering; if it is not (for example it
    has used up its daily allowance), the visitor simply stays on this GitHub copy, which keeps working as a fallback.
-   Sign-ins are not moved (people sign in again). Past-paper files and the rugby app are left alone. */
+   If this is an installed copy of the old address, the new address is told so it can offer a one-time "install the new
+   version" banner. Sign-ins are not moved (people sign in again). Past-paper files and the rugby app are left alone. */
 (function () {
   'use strict';
   var NEW = window.__BW_NEW || 'https://butlers-web.co.uk';
@@ -18,7 +19,13 @@
     var here = location.pathname + location.search, hash = location.hash || '';
     var plainHash = /^#bw(next|done)=/.test(hash) ? '' : hash;
     function go(u) { try { document.documentElement.style.visibility = 'hidden'; } catch (e) {} location.replace(u); }
-    function finish() { go(NEW + here + (sessionStorage.getItem(ST + '_hash') || plainHash)); }
+    var PWA = false; try { PWA = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) {}
+    function finish() {
+      var to = here + (sessionStorage.getItem(ST + '_hash') || plainHash);
+      // Opened from an installed copy of the old address: tell the new address, so it can offer to install the new version.
+      if (PWA) return go(NEW + '/_handover.html#installed=1&to=' + encodeURIComponent(to));
+      go(NEW + to);
+    }
     var ls; try { ls = window.localStorage; ls.getItem(DONE); } catch (e) { return go(NEW + here + plainHash); }
     if (ls.getItem(DONE)) return finish();
     if (/^#bwdone=/.test(hash)) { try { ls.setItem(DONE, new Date().toISOString()); sessionStorage.removeItem(ST); } catch (e) {} return finish(); }

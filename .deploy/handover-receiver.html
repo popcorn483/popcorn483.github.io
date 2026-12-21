@@ -10,6 +10,13 @@
   var p = new URLSearchParams(location.hash.slice(1)), back = p.get('back') || '';
   var say = function (t) { document.getElementById('m').textContent = t; };
   var fromOld = document.referrer.indexOf(OLD + '/') === 0 || document.referrer === OLD;
+  // An installed copy of the old address was opened: remember that for this site, then carry on to the page.
+  if (p.get('installed') === '1') {
+    var to = p.get('to') || '/';
+    if (to.charAt(0) !== '/' || to.charAt(1) === '/' || to.charAt(1) === '\\') to = '/';
+    if (fromOld) { try { localStorage.setItem('__bw_was_installed:' + (to.split(/[/?#]/)[1] || ''), '1'); } catch (e) {} }
+    location.replace(to); return;
+  }
   if (!fromOld || back.indexOf(OLD + '/') !== 0 || !/^[a-z0-9]{6,24}$/.test(p.get('id') || '')) { location.replace('/'); return; }
   var id = p.get('id'), i = +p.get('i'), n = +p.get('n'), K = '__bw_in_' + id;
   try {
