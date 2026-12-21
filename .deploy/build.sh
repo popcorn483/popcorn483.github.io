@@ -15,4 +15,5 @@ echo '/* not used on this address */' > public/bw-move.js
 cp handover-receiver.html public/_handover.html
 echo '{"ok":true}' > public/_up.json
 python3 rewrite.py public
+python3 refiles.py public/GlitchProtocol
 echo "files: $(find public -type f | wc -l)  size: $(du -sh public | cut -f1)"
