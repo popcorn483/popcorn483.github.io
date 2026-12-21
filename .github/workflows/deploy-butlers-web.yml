@@ -1,11 +1,12 @@
 name: Deploy to butlers-web.co.uk
 
 # Keeps https://butlers-web.co.uk in step with the eight site repositories.
-# Checks once an hour whether any of them has changed; builds and deploys only if one has.
+# Checks every 15 minutes whether any of them has changed; builds and deploys only if one has.
+# (A check that finds nothing new takes a few seconds.)
 
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "8,23,38,53 * * * *"
   push:
     branches: [main]
   workflow_dispatch:
