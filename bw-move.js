@@ -9,6 +9,8 @@
   'use strict';
   var NEW = window.__BW_NEW || 'https://butlers-web.co.uk';
   var SKIP = /^\/(ergs-papers[^/]*|ergs-live|ergs|ergsapp)(\/|$)/i;        // not moved by this script
+  var TEST = !!window.__BW_NEW;                                              // set only by the test pages
+  if (!TEST && !/\.github\.io$/i.test(location.hostname)) return;             // only ever acts on the GitHub copy
   if (SKIP.test(location.pathname) || window.top !== window.self) return;
   var UP = '__bw_up';
   function start() {
